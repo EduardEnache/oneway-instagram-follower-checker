@@ -31,6 +31,10 @@ services:
     ports:
       - "${ONEWAY_BIND:-127.0.0.1}:${ONEWAY_PORT:-8477}:80"
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
 
     # The image needs nothing on disk at runtime — every byte of analysis
     # happens in the visitor's browser. Lock the filesystem down.
