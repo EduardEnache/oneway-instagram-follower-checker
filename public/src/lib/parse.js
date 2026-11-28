@@ -210,6 +210,13 @@ export function parseConnections(fileMapInput) {
         accs.push(acc);
       }
     }
+    if (rows.length > 0 && accs.length === 0) {
+      warnings.push({
+        code: 'unexpected-shape',
+        file: suffix,
+        message: `${suffix} had ${rows.length} rows but none had a readable username (label names may have changed).`,
+      });
+    }
     labelLists[listId] = accs;
   }
 
@@ -307,10 +314,13 @@ function readLabelRow(row, listId) {
     const hit = lv.find((x) => x && x.label === label);
     return hit && hit.value != null ? String(hit.value) : '';
   };
+  // Localized exports (e.g. Romanian "Nume de utilizator") rename the labels but keep the order URL, Name, Username,
+  // and `URL` is usually empty or an external link, so the username falls back to the last entry.
+  const last = lv.length > 1 ? lv[lv.length - 1] : null;
   return makeAccount(
     {
-      rawUsername: get('Username'),
-      rawName: get('Name'),
+      rawUsername: get('Username') || (last && last.value != null ? String(last.value) : ''),
+      rawName: get('Name') || get('Nume'),
       rawUrl: get('URL'),
       timestamp: row && row.timestamp,
       fbid: row && row.fbid != null ? String(row.fbid) : null,

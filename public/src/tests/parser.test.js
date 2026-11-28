@@ -297,6 +297,38 @@ describe('pipeline.js', () => {
   });
 });
 
+describe('localized label files', () => {
+  const f = 'connections/followers_and_following/close_friends.json';
+  const row = (labels) => JSON.stringify([{ timestamp: 1600100000, media: [], label_values: labels, fbid: '1' }]);
+  const run = (labels) => analyzeFileMap(synMap({ [f]: row(labels) }), { sourceName: 'x.zip' });
+
+  it('a Romanian row (Nume / Nume de utilizator) resolves the username', () => {
+    const r = run([
+      { label: 'URL', value: 'https://www.instagram.com/synthetic.user' },
+      { label: 'Nume', value: 'Syn' },
+      { label: 'Nume de utilizator', value: 'synthetic.user' },
+    ]);
+    expect(r.lists.closeFriends.length).toBe(1);
+    expect(r.lists.closeFriends[0].username).toBe('synthetic.user');
+    expect(r.lists.closeFriends[0].name).toBe('Syn');
+  });
+
+  it('the English labels still work', () => {
+    const r = run([
+      { label: 'URL', value: '' },
+      { label: 'Name', value: 'Syn' },
+      { label: 'Username', value: 'synthetic.user' },
+    ]);
+    expect(r.lists.closeFriends[0].username).toBe('synthetic.user');
+  });
+
+  it('rows that resolve to no account raise an unexpected-shape warning', () => {
+    const r = run([{ label: 'URL', value: '' }]);
+    expect(r.lists.closeFriends.length).toBe(0);
+    expect(r.meta.warnings.some((w) => w.code === 'unexpected-shape' && w.file.endsWith('close_friends.json'))).toBeTruthy();
+  });
+});
+
 describe('non-followers caveat', () => {
   it('a followed account missing from followers lands in lists.nonFollowers', () => {
     const f = 'connections/followers_and_following/following.json';
