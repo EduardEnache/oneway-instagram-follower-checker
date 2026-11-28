@@ -5,22 +5,11 @@
 #   docker compose up -d --build
 #   docker compose ps         # STATUS should read "healthy"
 #
-# By default the container publishes on loopback only (127.0.0.1:8477). That
-# suits the recommended access pattern:
-#
-#   sudo tailscale serve --bg --https=443 http://127.0.0.1:8477
-#
-# which puts it at https://<machine>.<tailnet>.ts.net for your tailnet only.
-#
-# To skip `tailscale serve` and hit the container directly on the machine's
-# tailnet IP, set the bind address to all interfaces in .env:
-#
-#   ONEWAY_BIND=0.0.0.0
-#   ONEWAY_PORT=8477
-#
-# then `docker compose up -d` and browse http://<tailscale-ip>:8477 from a
-# tailnet device. Do NOT pair 0.0.0.0 with `tailscale funnel` — that would put
-# your follower data on the public internet.
+# The container publishes on loopback only (127.0.0.1:8477). Public access is
+# https://eduardenache.ro/oneway/: the portfolio-web nginx (~/services/portfolio)
+# joins the oneway_default network and proxies /oneway/ here; ONE·WAY's own CSP
+# (connect-src 'none') passes through unchanged. Tailscale Serve is no longer used.
+# Never publish this port on 0.0.0.0.
 
 name: oneway
 

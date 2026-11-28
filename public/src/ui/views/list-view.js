@@ -40,6 +40,7 @@ export function render({ store, route }) {
   let query = '';
 
   const root = view({ title: meta.label, subtitle: meta.blurb });
+  if (meta.note) root.appendChild(h('p', { class: 'ow-muted', style: { fontSize: 'var(--fs-0)' } }, meta.note));
 
   if (source.length === 0) {
     root.appendChild(emptyState({ mark: '◦', title: meta.emptyTitle, body: meta.emptyBody }));
@@ -152,6 +153,7 @@ export function render({ store, route }) {
         generatedAt: new Date().toISOString(),
         source: result.meta.sourceName,
         count: rows.length,
+        ...(meta.note ? { note: meta.note } : {}),
         accounts: rows.map((a) => ({
           username: a.username,
           displayUsername: a.displayUsername,

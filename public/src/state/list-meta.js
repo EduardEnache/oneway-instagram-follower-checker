@@ -15,6 +15,7 @@
  *   tone: 'positive'|'accent'|'neutral'|'negative',
  *   emptyTitle: string,
  *   emptyBody: string,
+ *   note?: string,
  * }>}
  */
 export const LIST_META = {
@@ -41,6 +42,7 @@ export const LIST_META = {
     tone: 'accent',
     emptyTitle: 'Everyone you follow follows you back',
     emptyBody: 'There is no one-way follow in this export. Clean slate.',
+    note: "Instagram exports can't tell deactivated or deleted accounts from people who unfollowed you, so some entries may be unavailable profiles.",
   },
   fans: {
     label: 'Fans',

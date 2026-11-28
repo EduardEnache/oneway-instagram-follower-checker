@@ -24,6 +24,7 @@ import {
   QuotaError,
 } from '../lib/snapshots.js';
 
+import { LIST_META } from '../state/list-meta.js';
 import { files as SYN_FILES, expected as SYN } from '../fixtures/synthetic-export.js';
 
 // ---------------------------------------------------------------------------
@@ -293,6 +294,22 @@ describe('pipeline.js', () => {
     const ac = new AbortController();
     ac.abort();
     await expect(() => analyzeExport(synMap(), { signal: ac.signal })).toThrow('aborted');
+  });
+});
+
+describe('non-followers caveat', () => {
+  it('a followed account missing from followers lands in lists.nonFollowers', () => {
+    const f = 'connections/followers_and_following/following.json';
+    const withGhost = SYN_FILES[f].replace(
+      '"relationships_following": [',
+      '"relationships_following": [ { "title": "ghost_user", "string_list_data": [ { "href": "https://www.instagram.com/_u/ghost_user", "timestamp": 1600000009 } ] },',
+    );
+    const r = analyzeFileMap(synMap({ [f]: withGhost }), { sourceName: 'x.zip' });
+    expect(r.lists.nonFollowers.some((a) => a.username === 'ghost_user')).toBeTruthy();
+  });
+
+  it('the Non-followers view carries the deactivated-account note (also added to the JSON export)', () => {
+    expect(LIST_META.nonFollowers.note.includes('deactivated or deleted')).toBeTruthy();
   });
 });
 
