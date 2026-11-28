@@ -89,7 +89,7 @@ export function render({ store }) {
         'p',
         {},
         'The unit suite runs in the browser with no build step: ',
-        h('a', { href: '/src/tests/index.html', target: '_blank', rel: 'noopener noreferrer' }, '/src/tests/index.html'),
+        h('a', { href: 'src/tests/index.html', target: '_blank', rel: 'noopener noreferrer' }, '/src/tests/index.html'),
         '.',
       ),
     ),
